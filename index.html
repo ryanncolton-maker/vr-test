@@ -2,7 +2,7 @@
 <style>html,body{margin:0;height:100%;background:#0a0c12;color:#f5f6fa;font:16px system-ui,sans-serif;overflow:hidden}canvas{width:100%;height:100%;display:block;touch-action:none}
 #ui{position:fixed;left:12px;right:12px;bottom:12px;background:#10131bdd;border:1px solid #2c2f3a;border-radius:10px;padding:10px 14px;max-width:560px;margin:auto}
 button{font:inherit;font-size:20px;padding:12px 22px;border-radius:8px;border:0;background:#91f4d2;color:#0a0c12}button:disabled{opacity:.4}p{margin:6px 0 0;font-size:14px}</style></head><body>
-<canvas id="c"></canvas><div id="ui"><button id="vr" disabled>Enter VR</button><p id="msg" role="status">Checking for a headset…</p><p>Seated, head-look only. Pull a trigger to recentre. Drag to look around without a headset.</p></div>
+<canvas id="c"></canvas><div id="ui"><button id="vr" disabled>Enter VR</button><p id="msg" role="status">Checking for a headset…</p><p>Build 2. Seated, head-look only. Pull a trigger to recentre. Drag to look around without a headset.</p></div>
 <script>
 'use strict';
 var $=function(i){return document.getElementById(i)},cv=$('c');
@@ -49,6 +49,7 @@ var ground=mesh(G),cockpit=mesh(C),sPfd=screen(0),sMfd=screen(.385);
 function disp(){var c=document.createElement('canvas');c.width=c.height=1024;var tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return {c:c,g:c.getContext('2d'),t:tx}}
 var pfd=disp(),mfd=disp();
+var af=gl.getExtension('EXT_texture_filter_anisotropic');if(af)[pfd,mfd].forEach(function(d){gl.bindTexture(gl.TEXTURE_2D,d.t);gl.texParameterf(gl.TEXTURE_2D,af.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT)))});
 function up(d){gl.bindTexture(gl.TEXTURE_2D,d.t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,d.c);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR)}
 function text(g,s,x,y,px,col,al){g.font='bold '+px+'px sans-serif';g.fillStyle=col||'#fff';g.textAlign=al||'center';g.textBaseline='middle';g.fillText(s,x,y)}
 function drawPFD(alt,dist){var g=pfd.g,i,y,v;g.fillStyle='#2a6fc9';g.fillRect(0,0,1024,390);g.fillStyle='#7a5327';g.fillRect(0,390,1024,378);
@@ -56,12 +57,12 @@ function drawPFD(alt,dist){var g=pfd.g,i,y,v;g.fillStyle='#2a6fc9';g.fillRect(0,
  for(i=-2;i<=2;i++){if(i){g.moveTo(452,390-i*55);g.lineTo(572,390-i*55)}}g.stroke();
  g.strokeStyle='#ffd400';g.lineWidth=14;g.beginPath();g.moveTo(352,390);g.lineTo(452,390);g.lineTo(512,425);g.lineTo(572,390);g.lineTo(672,390);g.stroke();
  g.fillStyle='rgba(0,0,0,.45)';g.fillRect(70,90,140,520);g.fillRect(800,90,160,520);
- for(i=-4;i<=4;i++){y=350-i*60;text(g,90+i*10,150,y,38);v=Math.round(alt/100)*100+i*100;text(g,v,880,350-(v-alt)*.6,36)}
+ for(i=-4;i<=4;i++){y=350-i*60;text(g,90+i*10,150,y,50);v=Math.round(alt/100)*100+i*100;text(g,v,880,350-(v-alt)*.6,48)}
  g.fillStyle='#000';g.fillRect(60,310,170,80);g.fillRect(790,310,190,80);text(g,'90',145,350,66);text(g,Math.round(alt/10)*10,885,350,56);
- g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.arc(512,640,120,0,7);g.fill();
- for(i=0;i<12;i++){var a=(i*30-352)*Math.PI/180;text(g,['N','3','6','E','12','15','S','21','24','W','30','33'][i],512+Math.sin(a)*96,640-Math.cos(a)*96,28)}
- g.strokeStyle='#e040e0';g.lineWidth=10;g.beginPath();g.moveTo(512,535);g.lineTo(512,745);g.stroke();
- g.fillStyle='#000';g.fillRect(0,0,1024,60);text(g,'GPS  LPV   DTK 352°   RW35  '+dist.toFixed(1)+' NM',512,30,36,'#e040e0');up(pfd)}
+ g.fillStyle='rgba(0,0,0,.6)';g.beginPath();g.arc(512,590,170,0,7);g.fill();
+ for(i=0;i<12;i++){var a=(i*30-352)*Math.PI/180;text(g,['N','3','6','E','12','15','S','21','24','W','30','33'][i],512+Math.sin(a)*132,590-Math.cos(a)*132,52)}
+ g.strokeStyle='#e040e0';g.lineWidth=10;g.beginPath();g.moveTo(512,505);g.lineTo(512,675);g.stroke();
+ g.fillStyle='#000';g.fillRect(0,0,1024,60);text(g,'GPS  LPV   DTK 352°   RW35  '+dist.toFixed(1)+' NM',512,30,42,'#e040e0');up(pfd)}
 function drawMFD(dist,fps){var g=mfd.g;g.fillStyle='#24391f';g.fillRect(0,0,1024,768);g.fillStyle='#000';g.fillRect(0,0,1024,60);text(g,'MAP - NORTH UP',512,30,36);
  g.strokeStyle='#fff';g.lineWidth=18;g.beginPath();g.moveTo(512,190);g.lineTo(512,290);g.stroke();g.strokeStyle='#e040e0';g.lineWidth=7;g.beginPath();g.moveTo(512,290);g.lineTo(512,740);g.stroke();
  var y=300+dist*170;g.fillStyle='#fff';g.beginPath();g.moveTo(512,y-26);g.lineTo(536,y+22);g.lineTo(488,y+22);g.fill();text(g,'RW35',590,250,40);text(g,'KUAO',430,180,40,'#7fe');
@@ -79,7 +80,7 @@ function step(t){var dt=last?Math.min(.1,(t-last)/1000):0;last=t;dist-=46.3*dt;i
  if(t-lastDraw>200){lastDraw=t;drawPFD(alt*3.281+195,dist/1852);drawMFD(dist/1852,fps)}}
 function scene(proj,view){gl.uniformMatrix4fv(uM,false,mul(proj,view));
  /* world is drawn first, then depth is cleared so near cockpit parts stay crisp */
- draw(ground,[0,-alt,-(dist+300)]);gl.clear(gl.DEPTH_BUFFER_BIT);
+ gl.disable(gl.DEPTH_TEST);draw(ground,[0,-alt,-(dist+300)]);gl.enable(gl.DEPTH_TEST);
  draw(cockpit,[0,0,0]);draw(sPfd,[0,0,0],pfd);draw(sMfd,[0,0,0],mfd)}
 /* flat-screen preview */
 var yaw=-.18,pitch=-.22,drag=null,session=null;
@@ -97,7 +98,8 @@ if(!navigator.xr)say('This browser or page does not offer VR (no WebXR). The fla
 else navigator.xr.isSessionSupported('immersive-vr').then(function(ok){$('vr').disabled=!ok;say(ok?'Headset ready. Sit as if flying, look straight ahead, then press Enter VR.':'No VR headset found by this browser. The flat preview still works.')}).catch(function(e){say('VR is blocked on this page: '+e.message)});
 $('vr').onclick=function(){navigator.xr.requestSession('immersive-vr').then(function(s){
  return Promise.resolve(gl.makeXRCompatible&&gl.makeXRCompatible()).then(function(){
-  s.updateRenderState({baseLayer:new XRWebGLLayer(s,gl),depthNear:.05,depthFar:30000});
+  var layer=new XRWebGLLayer(s,gl,{framebufferScaleFactor:XRWebGLLayer.getNativeFramebufferScaleFactor?XRWebGLLayer.getNativeFramebufferScaleFactor(s):1});if('fixedFoveation' in layer)layer.fixedFoveation=0;
+  s.updateRenderState({baseLayer:layer,depthNear:.05,depthFar:30000});
   return s.requestReferenceSpace('local').then(function(base){
    session=s;var ref=base,recentre=true;last=0;frames=0;fpsT=performance.now();
    s.addEventListener('select',function(){recentre=true});
