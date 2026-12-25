@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signal School VR loader</title>
+<style>body{margin:0;background:#0a0c12;color:#f5f6fa;font:18px system-ui,sans-serif;padding:24px;max-width:640px;margin:auto}button,.pick{display:block;font:700 20px system-ui,sans-serif;padding:14px 22px;border:0;border-radius:8px;background:#91f4d2;color:#0a0c12;margin:14px 0;width:100%;box-sizing:border-box;text-align:center}button[hidden]{display:none}input{font:inherit;margin:8px 0;width:100%}p{line-height:1.45}</style></head><body>
+<h1>Signal School VR</h1>
+<p>This page holds no aircraft of its own. Choose your private cockpit file once. It stays on this device and is never uploaded.</p>
+<button id="open" hidden>Open my cockpit</button>
+<label for="file">Choose <b>signal-school-vr-cockpit.html</b> (usually in Download)</label><input id="file" type="file" accept=".html,text/html">
+<button id="forget" hidden>Remove the saved copy</button>
+<p id="msg" role="status"></p>
+<script>
+(function(){'use strict';
+var q=function(i){return document.getElementById(i)},say=function(t){q('msg').textContent=t},text=null;
+function db(mode,run){return new Promise(function(ok,no){var r=indexedDB.open('signal-school-vr',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};r.onerror=function(){no(r.error)};
+ r.onsuccess=function(){var t=r.result.transaction('f',mode),x=run(t.objectStore('f'));t.oncomplete=function(){ok(x.result)};t.onerror=function(){no(t.error)}}})}
+function ready(t,m){text=t;q('open').hidden=false;q('forget').hidden=false;say(m)}
+db('readonly',function(s){return s.get('cockpit')}).then(function(t){if(t)ready(t,'Your cockpit file is saved on this device.')}).catch(function(){});
+q('file').onchange=function(){var f=q('file').files[0];if(!f)return;f.text().then(function(t){if(t.indexOf('id="vrbar"')<0&&t.indexOf("bar.id='vrbar'")<0){say('That is not the VR cockpit file.');return}
+ ready(t,'File loaded. Press Open my cockpit.');db('readwrite',function(s){return s.put(t,'cockpit')}).catch(function(){say('File loaded, but this browser would not save it. Press Open my cockpit.')})})};
+q('forget').onclick=function(){db('readwrite',function(s){return s.delete('cockpit')}).then(function(){location.reload()})};
+q('open').onclick=function(){var t=text;document.open();document.write(t);document.close()};
+})();
+</script></body></html>
